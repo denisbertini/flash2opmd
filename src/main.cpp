@@ -129,7 +129,8 @@ expandInputs(std::vector<std::string> const & in)
             for (auto const & e : std::filesystem::directory_iterator(p))
             {
                 std::string n = e.path().filename().string();
-                if (n.find("hdf5_plt_cnt_") != std::string::npos)
+                if (n.find("hdf5_plt_cnt_") != std::string::npos
+                        || n.find("hdf5_chk_") != std::string::npos)
                     out.push_back(e.path().string());
             }
         }
@@ -297,6 +298,12 @@ main(int argc, char * * argv)
 
             if (rank == 0 && !o.quiet)
                 printInfo(ff, path);
+
+            if (rank == 0 && ff.hasParticleData())
+                std::printf("  NOTE: %s contains FLASH particle data; "
+                            "particle conversion is not implemented yet - "
+                            "particle datasets are NOT in the output\n",
+                        std::filesystem::path(path).filename().string().c_str());
 
             auto const origin = ff.origin();
 

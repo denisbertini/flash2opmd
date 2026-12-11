@@ -28,6 +28,7 @@ For full documentation (units policy, AMR reading recipes, validation guide, HPC
 
 ### Bit-exact validated on real data
 * **Octree AMR Meshes:** Full multi-level block-structured AMR (`dens`, `dens_2`, …, `dens_8`) using the openPMD multi-grid convention (WarpX/AMReX style).
+* **Checkpoint files (`*_hdf5_chk_*`):** identical format — gate-verified on the same run's checkpoint: 44 variables (full state: `eint`, `temp`, velocities, …), 54 780 blocks / 14 M cells bit-exact. Embedded FLASH particle data is loudly reported as not-yet-converted, never silently skipped.
 * **Laser Ray-Tracing (`RayData`):** Preservation of laser ray diagnostics as `aux_RayData` records with full provenance (`ProtonData` likewise).
 * **Full Runtime Provenance:** Automatic extraction of FLASH runtime parameters (`rtp_*`), scalars, version/setup metadata, and FLASH's per-variable extrema.
 * **Geometry in SI:** Grid spacing and offsets converted cm → m and stored as openPMD metadata; cylindrical flag and wedge angle preserved.

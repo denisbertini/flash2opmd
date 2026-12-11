@@ -56,6 +56,10 @@ public:
     std::string setupCall;         // "sim info" / "setup call"
     std::vector<std::string> varNames;  // "unknown names", trimmed
 
+    // checkpoint files embed particle datasets when the run tracks
+    // particles; v1 does not convert them and must say so loudly.
+    bool hasParticleData() const;
+
     std::vector<LeafGeom> leaves;  // node type == 1
     std::vector<double> originAll; // min corner over all blocks, ndim axes
 

@@ -320,6 +320,38 @@ FlashFile::
         H5Fclose(file_);
 }
 
+bool
+FlashFile::
+hasParticleData() const
+{
+    // FLASH writes particle fields in checkpoints as datasets whose names
+    // start with "part_" plus the index tables "particle element ids" /
+    // "particle mass" etc.
+    const char *markers[] = {"particle element ids", "particle mass",
+            "particle time", "part_x", "part_y", "part_z"};
+    for (auto m : markers)
+    {
+        htri_t ok = H5Lexists(file_, m, H5P_DEFAULT);
+        if (ok > 0)
+            return true;
+    }
+    // generic sweep over root links for part_* datasets
+    struct Ctx { bool found; } ctx{false};
+    H5Literate(file_, H5_INDEX_NAME, H5_ITER_NATIVE, nullptr,
+            +[](hid_t, const char *name, const H5L_info_t *, void *op) -> herr_t
+            {
+                auto *c = static_cast<Ctx *>(op);
+                if (strncmp(name, "part_", 5) == 0)
+                {
+                    c->found = true;
+                    return 1; // stop
+                }
+                return 0;
+            },
+            &ctx);
+    return ctx.found;
+}
+
 int
 FlashFile::
 minLevel() const

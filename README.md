@@ -1,6 +1,6 @@
 # flash2opmd
 
-[![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/)
+[![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/) [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
 **Offline, bit-exact converter from FLASH HDF5 plotfiles and checkpoints to
 openPMD / ADIOS2 BP5.**

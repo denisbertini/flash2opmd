@@ -299,6 +299,14 @@ main(int argc, char * * argv)
             if (rank == 0 && !o.quiet)
                 printInfo(ff, path);
 
+            if (rank == 0)
+                for (auto const & extra : ff.unhandledDatasets(
+                            {"RayData", "ProtonData"}))
+                    std::printf("  NOTE: root dataset '%s' is not part of "
+                                "the mesh/scalar model handled by v1 and "
+                                "was NOT converted\n",
+                            extra.c_str());
+
             if (rank == 0 && ff.hasParticleData())
                 std::printf("  NOTE: %s contains FLASH particle data; "
                             "particle conversion is not implemented yet - "
@@ -330,6 +338,25 @@ main(int argc, char * * argv)
                 it.setAttribute("flash_nstep", int32_t(ff.nstep));
                 it.setAttribute("flash_version", ff.flashVersion);
                 it.setAttribute("flash_setup_call", ff.setupCall);
+                for (auto const & sp : ff.fileScalars())
+                {
+                    std::string nm = "scalar_" + sp.name;
+                    switch (sp.kind)
+                    {
+                    case RuntimeParam::Int:
+                    case RuntimeParam::Bool:
+                        it.setAttribute(nm,
+                                int32_t(sp.kind == RuntimeParam::Int ? sp.i
+                                                                     : sp.b));
+                        break;
+                    case RuntimeParam::Real:
+                        it.setAttribute(nm, sp.r);
+                        break;
+                    case RuntimeParam::Str:
+                        it.setAttribute(nm, sp.s);
+                        break;
+                    }
+                }
                 for (auto const & rp : ff.runtimeParams())
                 {
                     std::string nm = "rtp_" + rp.name;

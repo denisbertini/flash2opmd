@@ -97,6 +97,16 @@ public:
 
     std::vector<RuntimeParam> runtimeParams() const;
 
+    // ALL rows of the four file-level scalar tables (real/integer/
+    // logical/string), independent of which entries the converter itself
+    // uses: everything in the file must reach the output.
+    std::vector<RuntimeParam> fileScalars() const;
+
+    // root datasets that conversion does not cover (exotic physics-module
+    // extras, guard surfaces, ...): reported, never silently ignored.
+    std::vector<std::string> unhandledDatasets(
+            std::vector<std::string> const & handled) const;
+
 private:
     double attrMinMax(std::string const & var, char const * which) const;
 

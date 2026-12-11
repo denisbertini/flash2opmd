@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstring>
+#include <set>
 #include <stdexcept>
 
 namespace flash2opmd
@@ -350,6 +351,158 @@ hasParticleData() const
             },
             &ctx);
     return ctx.found;
+}
+
+namespace {
+// table rows are {"name" S80, "value" ...} in ANY member order: locate
+// members by name (logical scalars stores value first!)
+void
+readAnyScalars(hid_t file, char const *table,
+        std::vector<RuntimeParam> &out)
+{
+    hid_t d = H5Dopen2(file, table, H5P_DEFAULT);
+    if (d < 0)
+        return;
+    hid_t t = H5Dget_type(d);
+    if (H5Tget_class(t) != H5T_COMPOUND)
+    {
+        H5Tclose(t);
+        H5Dclose(d);
+        return;
+    }
+    hid_t sp = H5Dget_space(d);
+    hsize_t n = 0;
+    H5Sget_simple_extent_dims(sp, &n, nullptr);
+    size_t nmOff = 0, vOff = 0, total = H5Tget_size(t);
+    H5T_class_t vclass = H5T_NO_CLASS;
+    size_t vlen = 0;
+    for (unsigned m = 0; m < H5Tget_nmembers(t); ++m)
+    {
+        char *mname = H5Tget_member_name(t, m);
+        hid_t mt = H5Tget_member_type(t, m);
+        if (std::string(mname) == "name")
+            nmOff = H5Tget_member_offset(t, m);
+        else if (std::string(mname) == "value")
+        {
+            vOff = H5Tget_member_offset(t, m);
+            vclass = H5Tget_class(mt);
+            vlen = H5Tget_size(mt);
+        }
+        free(mname);
+        H5Tclose(mt);
+    }
+    std::vector<char> buf(size_t(n) * total);
+    if (vclass != H5T_NO_CLASS
+            && H5Dread(d, t, H5S_ALL, H5S_ALL, H5P_DEFAULT, buf.data()) >= 0)
+    {
+        for (hsize_t i = 0; i < n; ++i)
+        {
+            char const *row = buf.data() + size_t(i) * total;
+            std::string nm = trim(std::string(row + nmOff, 80));
+            if (nm.empty() || nm == "dummy")
+                continue;
+            RuntimeParam rp;
+            rp.name = nm;
+            char const *vp = row + vOff;
+            if (vclass == H5T_FLOAT && vlen == 8)
+            {
+                std::memcpy(&rp.r, vp, 8);
+                rp.kind = RuntimeParam::Real;
+            }
+            else if (vclass == H5T_FLOAT && vlen == 4)
+            {
+                float x;
+                std::memcpy(&x, vp, 4);
+                rp.r = double(x);
+                rp.kind = RuntimeParam::Real;
+            }
+            else if (vclass == H5T_INTEGER)
+            {
+                int32_t x = 0;
+                if (vlen <= 4)
+                    std::memcpy(&x, vp, vlen);
+                else
+                {
+                    long long ll;
+                    std::memcpy(&ll, vp, sizeof(ll));
+                    x = int32_t(ll);
+                }
+                rp.i = x;
+                rp.kind = RuntimeParam::Int;
+            }
+            else if (vclass == H5T_STRING)
+            {
+                rp.s = trim(std::string(vp, vlen));
+                rp.kind = RuntimeParam::Str;
+            }
+            else
+                continue;
+            out.push_back(std::move(rp));
+        }
+    }
+    H5Tclose(t);
+    H5Sclose(sp);
+    H5Dclose(d);
+}
+} // namespace
+
+std::vector<RuntimeParam>
+FlashFile::
+fileScalars() const
+{
+    std::vector<RuntimeParam> out;
+    for (char const *t : {"real scalars", "integer scalars",
+                           "logical scalars", "string scalars"})
+        readAnyScalars(file_, t, out);
+    return out;
+}
+
+std::vector<std::string>
+FlashFile::
+unhandledDatasets(std::vector<std::string> const &handled) const
+{
+    // grid model + metadata fully consumed by the converter or by
+    // fileScalars()/runtimeParams():
+    static std::set<std::string> const standard = {
+            "unknown names",      "bounding box",     "refine level",
+            "node type",          "bflags",           "block size",
+            "coordinates",        "gid",              "processor number",
+            "which child",        "file format",      "file path",
+            "geometry",           "simulation",       "sim info",
+            "real scalars",       "integer scalars",  "logical scalars",
+            "string scalars",     "real runtime parameters",
+            "integer runtime parameters",
+            "logical runtime parameters",
+            "string runtime parameters",
+            "runtime parameter info", "scalar array table"};
+    std::set<std::string> skip = standard;
+    for (auto const &v : varNames)
+        skip.insert(v);
+    for (auto const &h : handled)
+        skip.insert(h);
+    struct Ctx
+    {
+        std::set<std::string> const *skip;
+        std::vector<std::string> *out;
+    } ctx{&skip, new std::vector<std::string>};
+    H5Literate(file_, H5_INDEX_NAME, H5_ITER_INC, nullptr,
+            +[](hid_t, const char *name, const H5L_info_t *, void *op) -> herr_t
+            {
+                auto *c = static_cast<Ctx *>(op);
+                std::string n(name);
+                if (c->skip->count(n))
+                    return 0;
+                // particle fields are reported by hasParticleData()
+                if (n.rfind("part_", 0) == 0 || n.rfind("particle ", 0) == 0)
+                    return 0;
+                c->out->push_back(n);
+                return 0;
+            },
+            &ctx);
+    std::vector<std::string> out;
+    out.swap(*ctx.out);
+    delete ctx.out;
+    return out;
 }
 
 int

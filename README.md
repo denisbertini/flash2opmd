@@ -15,9 +15,11 @@ BP5 storage. Sibling of [`sdf2opmd`](https://github.com/denisbertini/sdf2opmd)
   that cannot be converted stops the run with a stated reason (particle
   data found in a checkpoint is reported, never silently skipped).
 * **Full provenance** — FLASH version, setup call, runtime parameters
-  (`rtp_*`), extrema, geometry. Units are attached where certain (`dens`,
-  `pres`) and marked dimensionless elsewhere — FLASH stores none, and this
-  tool never guesses them.
+  (`rtp_*`), every scalar-table entry (`scalar_*`), extrema, geometry.
+  Root datasets outside the handled model are reported, never silently
+  skipped. Units are attached where certain (`dens`, `pres`) and marked
+  dimensionless elsewhere — FLASH stores none, and this tool never
+  guesses them.
 * **Verified, not trusted** — `flash2validate` re-derives the grid model
   from the source file independently and compares every block
   byte-for-byte.
@@ -65,8 +67,8 @@ it and says so), tracer-particle (`*_part_*`) files.
 
 | input | result |
 | :--- | :--- |
-| `LaserSlab` 2D cylindrical octree plotfile (FLASH 4.8): 8 AMR levels, 1 245 leaves, 11 variables + RayData | **GATE PASSED — 13 695 blocks / 3 962 255 cells bit-exact (rtol = 0), 0 failures**, 1 rank *and* 2 ranks (identical result) |
-| same run's checkpoint (`*_hdf5_chk_*`, 44 variables) | **GATE PASSED — 54 780 blocks / 14 023 680 cells, 0 failures** |
+| `LaserSlab` 2D cylindrical octree plotfile (FLASH 4.8): 8 AMR levels, 1 245 leaves, 11 variables + RayData | **PASS** — 13 695 blocks / 3 962 255 cells bit-exact (rtol = 0), 0 failures; identical with 1 and 2 ranks |
+| same run's checkpoint (`*_hdf5_chk_*`, 44 variables) | **PASS** — 54 780 blocks / 14 023 680 cells, 0 failures |
 | `RayData` table (91 267 × 5) | bit-exact, column by column |
 
 Normative schema: [MAPPING.md](MAPPING.md) — translation rules verified

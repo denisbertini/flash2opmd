@@ -1,7 +1,11 @@
 # flash2opmd
 
+[![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/)
+
 Convert FLASH (FLASH4.8 classic HDF5 plotfiles) to openPMD / ADIOS2 BP5 —
-offline, MPI-parallel, bit-exact validated.
+offline, MPI-parallel, bit-exact validated. User documentation (units,
+reading recipes, validation, HPC playbook) lives at
+**<https://denisbertini.github.io/flash2opmd-docs/>**.
 
 Sibling project of
 [sdf2opmd](https://github.com/denisbertini/sdf2opmd) (EPOCH/SDF → openPMD);

@@ -2,6 +2,76 @@
 
 [![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/)
 
-Bit-exact FLASH HDF5 plotfiles/checkpoints → openPMD (ADIOS2 BP5).
+**Offline, bit-exact converter from FLASH HDF5 plotfiles and checkpoints to
+openPMD / ADIOS2 BP5.**
 
-Docs: https://denisbertini.github.io/flash2opmd-docs/ · GPL-3.0-only
+`flash2opmd` translates output from the [FLASH](https://flash.uchicago.edu)
+hydrodynamics code (FLASH4.8 format-9 HDF5 files) into self-describing
+[openPMD](https://www.openpmd.org) datasets on [ADIOS2](https://adios2.readthedocs.io)
+BP5 storage. Sibling of [`sdf2opmd`](https://github.com/denisbertini/sdf2opmd)
+(EPOCH/SDF → openPMD). Principles:
+
+* **Native datatypes, zero silent drops** — float32 stays float32; anything
+  that cannot be converted stops the run with a stated reason (particle
+  data found in a checkpoint is reported, never silently skipped).
+* **Full provenance** — FLASH version, setup call, runtime parameters
+  (`rtp_*`), extrema, geometry. Units are attached where certain (`dens`,
+  `pres`) and marked dimensionless elsewhere — FLASH stores none, and this
+  tool never guesses them.
+* **Verified, not trusted** — `flash2validate` re-derives the grid model
+  from the source file independently and compares every block
+  byte-for-byte.
+
+## Validation status (measured)
+
+| input | result |
+| :--- | :--- |
+| `LaserSlab` 2D cylindrical octree plotfile (FLASH 4.8): 8 AMR levels, 1 245 leaves, 11 variables + RayData | **GATE PASSED — 13 695 blocks / 3 962 255 cells bit-exact (rtol = 0), 0 failures**, 1 rank *and* 2 ranks (identical result) |
+| same run's checkpoint (`*_hdf5_chk_*`, 44 variables) | **GATE PASSED — 54 780 blocks / 14 023 680 cells, 0 failures** |
+| `RayData` table (91 267 × 5) | bit-exact, column by column |
+
+Normative schema: [MAPPING.md](MAPPING.md) — translation rules verified
+against the FLASH4.8 source and live octree output.
+
+## Features (all gate-verified on the inputs above)
+
+* Octree AMR as `dens`, `dens_2`, …, `dens_8` — the openPMD multi-grid
+  convention (WarpX/AMReX standard), one sparse chunk per leaf block.
+* Plotfiles **and** checkpoints; multi-rank conversion (leaf-striped;
+  output identical for any rank count).
+* `RayData` laser diagnostics → `aux_RayData` records.
+* Reads plain HDF5 — **no FLASH installation** needed, at build or run time.
+
+Not yet verified (implemented or planned, no measured record):
+float64 plotfiles, uniform-grid and 3D reference benchmarks, Blosc
+compression (needs an ADIOS2 built with Blosc2; the reference build lacks
+it and says so), tracer-particle (`*_part_*`) files.
+
+> **Reader note:** level grids contain holes — uncovered cells read as
+> zero. Read per patch via `available_chunks()`, and use readers built
+> against the same ADIOS2 as the converter. Details: docs site,
+> MAPPING.md "Reader interop".
+
+## Build & use
+
+Requires C++20, CMake ≥ 3.22, MPI, HDF5, openPMD-api ≥ 0.16 with ADIOS2.
+
+```sh
+cmake -S . -B build -DCMAKE_C_COMPILER=mpicc -DCMAKE_CXX_COMPILER=mpicxx \
+      -DCMAKE_PREFIX_PATH="<openPMD-install>;<ADIOS2-install>"
+cmake --build build -j
+
+./build/flash2opmd --info -i las_hdf5_plt_cnt_0000                # inspect
+mpirun -n N ./build/flash2opmd -i las_hdf5_plt_cnt_0* -o out/     # convert
+./build/flash2validate 'out/simData_%07T.bp' las_hdf5_plt_cnt_0000  # prove
+```
+
+Output iterations are keyed by the `nstep` stored **inside** each file,
+not by filename counters.
+
+**Docs:** [denisbertini.github.io/flash2opmd-docs](https://denisbertini.github.io/flash2opmd-docs/)
+— units policy, AMR reading recipes, validation guide, HPC/container playbook.
+
+## License
+
+GPL-3.0-only — see [LICENSE](LICENSE).

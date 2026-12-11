@@ -26,13 +26,8 @@ jobs:
       - name: Install stock openPMD-api + ADIOS2 + MPI (conda-forge)
         uses: mamba-org/setup-micromamba@v2
         with:
-          environment-name: f2o
+          environment-file: ci/environment.yml
           cache-environment: true
-          create-args: >-
-            -c conda-forge
-            openmpi "openpmd-api=0.17.*=mpi_openmpi_*" hdf5
-            cmake ninja make cxx-compiler
-            python numpy h5py
 
       - name: Build flash2opmd
         shell: bash -el {0}

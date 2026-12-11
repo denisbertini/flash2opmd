@@ -15,7 +15,9 @@ hydrodynamics code (FLASH4.8 format-9 HDF5 files) into self-describing
   standard HDF5 layout works — not just the LaserSlab case used for
   validation.
 * **Sibling of [`sdf2opmd`](https://github.com/denisbertini/sdf2opmd)**
-  (EPOCH/SDF → openPMD). Shared principles:
+  (EPOCH/SDF → openPMD).
+
+**Shared principles:**
 
 * **Native datatypes, zero silent drops** — float32 stays float32; anything
   that cannot be converted stops the run with a stated reason (particle

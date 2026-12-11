@@ -9,9 +9,29 @@ same philosophy: **offline conversion, native datatypes, nothing dropped
 silently, two validation gates** (rtol-0 bit-exact against the source and
 independent-reader physics comparison) before anything is called done.
 
-Status: **design**. Start with [MAPPING.md](MAPPING.md) — the normative
-map from FLASH format-9 plotfiles to openPMD, verified against the
-FLASH4.8 source, not folklore.
+Status: **v1 works**. LaserSlab octree case (2D cylindrical, 8 AMR
+levels, 1245 leaves, 11 variables + RayData) converts and passes the
+bit-exactness gate: `13695 blocks / 3962255 cells` byte-for-byte
+against the source plotfile. Start with [MAPPING.md](MAPPING.md) — the
+normative map from FLASH format-9 plotfiles to openPMD, verified against
+the FLASH4.8 source **and** a live octree run, not folklore.
+
+Usage:
+
+```sh
+cmake -S . -B build -DCMAKE_PREFIX_PATH="<openPMD>;<ADIOS2>" && cmake --build build -j
+./build/flash2opmd --info -i lasplot_hdf5_plt_cnt_0000            # inspect
+./build/flash2opmd -i 'lasplot_hdf5_plt_cnt_*.h5' -o out/         # convert series
+# gate (must be built against the same ADIOS2 as the converter):
+./build/flash2validate out/simData_%07T.bp lasplot_hdf5_plt_cnt_0000
+```
+
+AMR is stored with the openPMD multi-grid convention (WarpX/AMReX
+style): `dens`, `dens_2` … `dens_8` records, per-level `gridSpacing` /
+`gridGlobalOffset`, each leaf a sparse `storeChunk` on its level's
+lattice. Readers should load per patch/selection (that is what the gate
+checks; whole-dataset loads over many chunks are unreliable on some
+ADIOS2 builds — see MAPPING.md "Reader interop").
 
 Plan:
 
@@ -22,4 +42,4 @@ Plan:
 3. v2: mesh refinement via the openPMD multi-grid convention used by
    WarpX/AMReX (`rho_1`, `gridSpacing_1`, sparse per-block chunks).
 
-License: GPL-3.0-only (to be added with first code).
+License: GPL-3.0-only.

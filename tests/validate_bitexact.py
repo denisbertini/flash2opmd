@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Bit-exactness gate: FLASH plotfile(s) vs converted openPMD series.
+"""Bit-exactness gate (python reader): FLASH plotfile(s) vs openPMD series.
+
+USE THE C++ GATE (tests/validate.cpp) unless your openPMD/ADIOS2 stack
+is vanilla. A vanilla python wheel silently returns WRONG DATA for BP5
+files written by the bbstage ADIOS2 fork (measured, 2026-12-11), so this
+script only validates series produced by/for vanilla ADIOS2 builds. It
+loads per patch with explicit selections for exactly that reason.
 
 Re-derives the grid model independently from the source file (origin,
 per-level cell size, per-leaf offsets) and compares every leaf block of

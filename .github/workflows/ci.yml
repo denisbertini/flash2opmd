@@ -30,7 +30,7 @@ jobs:
           cache-environment: true
           create-args: >-
             -c conda-forge
-            openmpi "openpmd-api=0.17=mpi_openmpi_*" hdf5
+            openmpi "openpmd-api=0.17.*=mpi_openmpi_*" hdf5
             cmake ninja make cxx-compiler
             python numpy h5py
 

@@ -22,36 +22,6 @@ BP5 storage. Sibling of [`sdf2opmd`](https://github.com/denisbertini/sdf2opmd)
   from the source file independently and compares every block
   byte-for-byte.
 
-## Validation status (measured)
-
-| input | result |
-| :--- | :--- |
-| `LaserSlab` 2D cylindrical octree plotfile (FLASH 4.8): 8 AMR levels, 1 245 leaves, 11 variables + RayData | **GATE PASSED — 13 695 blocks / 3 962 255 cells bit-exact (rtol = 0), 0 failures**, 1 rank *and* 2 ranks (identical result) |
-| same run's checkpoint (`*_hdf5_chk_*`, 44 variables) | **GATE PASSED — 54 780 blocks / 14 023 680 cells, 0 failures** |
-| `RayData` table (91 267 × 5) | bit-exact, column by column |
-
-Normative schema: [MAPPING.md](MAPPING.md) — translation rules verified
-against the FLASH4.8 source and live octree output.
-
-## Features (all gate-verified on the inputs above)
-
-* Octree AMR as `dens`, `dens_2`, …, `dens_8` — the openPMD multi-grid
-  convention (WarpX/AMReX standard), one sparse chunk per leaf block.
-* Plotfiles **and** checkpoints; multi-rank conversion (leaf-striped;
-  output identical for any rank count).
-* `RayData` laser diagnostics → `aux_RayData` records.
-* Reads plain HDF5 — **no FLASH installation** needed, at build or run time.
-
-Not yet verified (implemented or planned, no measured record):
-float64 plotfiles, uniform-grid and 3D reference benchmarks, Blosc
-compression (needs an ADIOS2 built with Blosc2; the reference build lacks
-it and says so), tracer-particle (`*_part_*`) files.
-
-> **Reader note:** level grids contain holes — uncovered cells read as
-> zero. Read per patch via `available_chunks()`, and use readers built
-> against the same ADIOS2 as the converter. Details: docs site,
-> MAPPING.md "Reader interop".
-
 ## Build & use
 
 Requires C++20, CMake ≥ 3.22, MPI, HDF5, openPMD-api ≥ 0.16 with ADIOS2.
@@ -71,6 +41,36 @@ not by filename counters.
 
 **Docs:** [denisbertini.github.io/flash2opmd-docs](https://denisbertini.github.io/flash2opmd-docs/)
 — units policy, AMR reading recipes, validation guide, HPC/container playbook.
+
+## Features
+
+* Octree AMR as `dens`, `dens_2`, …, `dens_8` — the openPMD multi-grid
+  convention (WarpX/AMReX standard), one sparse chunk per leaf block.
+* Plotfiles **and** checkpoints; multi-rank conversion (leaf-striped;
+  output identical for any rank count).
+* `RayData` laser diagnostics → `aux_RayData` records.
+* Reads plain HDF5 — **no FLASH installation** needed, at build or run time.
+
+Not yet verified (implemented or planned, no measured record):
+float64 plotfiles, uniform-grid and 3D reference benchmarks, Blosc
+compression (needs an ADIOS2 built with Blosc2; the reference build lacks
+it and says so), tracer-particle (`*_part_*`) files.
+
+> **Reader note:** level grids contain holes — uncovered cells read as
+> zero. Read per patch via `available_chunks()`, and use readers built
+> against the same ADIOS2 as the converter. Details: docs site,
+> MAPPING.md "Reader interop".
+
+## Validation status
+
+| input | result |
+| :--- | :--- |
+| `LaserSlab` 2D cylindrical octree plotfile (FLASH 4.8): 8 AMR levels, 1 245 leaves, 11 variables + RayData | **GATE PASSED — 13 695 blocks / 3 962 255 cells bit-exact (rtol = 0), 0 failures**, 1 rank *and* 2 ranks (identical result) |
+| same run's checkpoint (`*_hdf5_chk_*`, 44 variables) | **GATE PASSED — 54 780 blocks / 14 023 680 cells, 0 failures** |
+| `RayData` table (91 267 × 5) | bit-exact, column by column |
+
+Normative schema: [MAPPING.md](MAPPING.md) — translation rules verified
+against the FLASH4.8 source and live octree output.
 
 ## License
 

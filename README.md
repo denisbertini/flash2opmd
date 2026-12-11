@@ -1,6 +1,6 @@
 # flash2opmd
 
-[![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/) [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE) [![release](https://img.shields.io/github/v/tag/denisbertini/flash2opmd?label=release&sort=semver)](https://github.com/denisbertini/flash2opmd/tags)
+[![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/) [![CI](https://github.com/denisbertini/flash2opmd/actions/workflows/ci.yml/badge.svg)](https://github.com/denisbertini/flash2opmd/actions/workflows/ci.yml) [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE) [![release](https://img.shields.io/github/v/tag/denisbertini/flash2opmd?label=release&sort=semver)](https://github.com/denisbertini/flash2opmd/tags)
 
 **Offline, bit-exact converter from FLASH HDF5 plotfiles and checkpoints to
 openPMD / ADIOS2 BP5.**
@@ -57,14 +57,20 @@ not by filename counters.
 * Octree AMR as `dens`, `dens_2`, …, `dens_8` — the openPMD multi-grid
   convention (WarpX/AMReX standard), one sparse chunk per leaf block.
 * Plotfiles **and** checkpoints; multi-rank conversion (leaf-striped;
-  output identical for any rank count).
+  output identical for any rank count — checked on every push by CI,
+  against a stock conda-forge ADIOS2/openPMD stack).
 * `RayData` laser diagnostics → `aux_RayData` records.
 * Reads plain HDF5 — **no FLASH installation** needed, at build or run time.
 
-Not yet verified (implemented or planned, no measured record):
-float64 plotfiles, uniform-grid and 3D reference benchmarks, Blosc
-compression (needs an ADIOS2 built with Blosc2; the reference build lacks
-it and says so), tracer-particle (`*_part_*`) files.
+Also gate-verified in CI on synthetic (generated) files: float32 and
+**float64** octrees, 1- and 2-rank runs, particle-data reporting — run
+against a stock conda-forge ADIOS2/openPMD stack, proving the pipeline
+is not tied to one particular ADIOS2 build.
+
+Still unverified on real data: float64 and uniform-grid reference
+benchmarks, Blosc compression (needs an ADIOS2 built with Blosc2; the
+reference build lacks it and says so), tracer-particle (`*_part_*`)
+files.
 
 > **Reader note:** level grids contain holes — uncovered cells read as
 > zero. Read per patch via `available_chunks()`, and use readers built

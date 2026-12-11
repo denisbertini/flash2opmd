@@ -1,6 +1,6 @@
 # flash2opmd
 
-[![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/) [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE) [![release](https://img.shields.io/github/v/tag/denisbertini/flash2opmd?label=release&sort=semver)](https://github.com/denisbertini/flash2opmd/tags) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/denisbertini/flash2opmd/badge)](https://securityscorecards.dev/#/?repository=github.com%2Fdenisbertini%2Fflash2opmd)
+[![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/) [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE) [![release](https://img.shields.io/github/v/tag/denisbertini/flash2opmd?label=release&sort=semver)](https://github.com/denisbertini/flash2opmd/tags)
 
 **Offline, bit-exact converter from FLASH HDF5 plotfiles and checkpoints to
 openPMD / ADIOS2 BP5.**

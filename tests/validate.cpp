@@ -136,7 +136,8 @@ scalarTable(hid_t file, const char *path)
     for (hsize_t i = 0; i < n; ++i)
     {
         std::string nm(buf.data() + i * total, nameLen);
-        auto cut = nm.find_first_of(" \t\0");
+        // explicit length: a plain " \t\0" literal would end at the NUL
+        auto cut = nm.find_first_of(std::string(" \t\0", 3));
         if (cut != std::string::npos)
             nm.resize(cut);
         if (nm.empty() || nm == "dummy")

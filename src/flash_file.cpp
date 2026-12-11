@@ -360,6 +360,8 @@ void
 readAnyScalars(hid_t file, char const *table,
         std::vector<RuntimeParam> &out)
 {
+    if (H5Lexists(file, table, H5P_DEFAULT) <= 0)
+        return; // optional table; probe silently
     hid_t d = H5Dopen2(file, table, H5P_DEFAULT);
     if (d < 0)
         return;

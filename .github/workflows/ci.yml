@@ -13,6 +13,10 @@ on:
 env:
   OMPI_ALLOW_RUN_AS_ROOT: 1
   OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: 1
+  # Azure runners expose a "mana" IB-like device that conda's UCX cannot
+  # open (intermittently); the classic ob1 PML sidesteps UCX completely.
+  OMPI_MCA_pml: ob1
+  OMPI_MCA_btl: self,sm,tcp
 
 jobs:
   build-and-gate:
@@ -94,9 +98,12 @@ jobs:
             ./b2/flash2opmd -i s_hdf5_plt_cnt_0007 -o o 2>&1
             ./b2/flash2validate 'o/simData_%07T.bp' s_hdf5_plt_cnt_0007 2>&1
           } > full.log 2>&1 || true
-          echo "===== environment =====" >> full.log
-          micromamba list 2>/dev/null | head -40 >> full.log || true
-          tail -c 50000 full.log > log.txt
+          {
+            echo "===== environment ====="
+            micromamba list 2>/dev/null | head -40 || true
+          } > env.log
+          tail -c 45000 full.log > log.txt
+          cat env.log >> log.txt
           RUN_ID="$RUN_ID" python3 - <<'PY'
           import json, os, urllib.request
           body = open("log.txt").read()

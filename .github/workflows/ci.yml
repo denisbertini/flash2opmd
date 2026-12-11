@@ -17,6 +17,9 @@ env:
 jobs:
   build-and-gate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
 
@@ -83,8 +86,6 @@ jobs:
       # readable) so maintainers can debug without Actions log permissions.
       - name: Publish failure log as issue (debug aid)
         if: failure()
-        permissions:
-          issues: write
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ID: ${{ github.run_id }}

@@ -9,7 +9,10 @@ openPMD / ADIOS2 BP5.**
 hydrodynamics code (FLASH4.8 format-9 HDF5 files) into self-describing
 [openPMD](https://www.openpmd.org) datasets on [ADIOS2](https://adios2.readthedocs.io)
 BP5 storage. Sibling of [`sdf2opmd`](https://github.com/denisbertini/sdf2opmd)
-(EPOCH/SDF → openPMD). Principles:
+(EPOCH/SDF → openPMD). **Model-agnostic:** the converter is physics-blind —
+it converts the block tables and variable list it finds, so any FLASH setup
+writing the standard HDF5 layout works, not just the LaserSlab case used
+for validation. Principles:
 
 * **Native datatypes, zero silent drops** — float32 stays float32; anything
   that cannot be converted stops the run with a stated reason (particle

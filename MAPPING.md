@@ -103,3 +103,50 @@ diagnostics doc). Never dropped silently.
 Input series = sorted `*hdf5_plt_cnt_*` (optionally `_forced_` variants
 excluded by default). Iteration number in openPMD = `nstep` from the
 file (fallback: plotfile counter, attr `flash_plt_cnt` set either way).
+
+## Findings from the live LaserSlab conversion (verified 2026-12-11)
+
+These were invisible in the writer source and only showed up against a
+real octree plotfile. They are all handled in `src/` and enforced by the
+gate (`tests/validate.cpp`):
+
+1. **Short variable names are NUL-padded, not space-padded.** The
+   `unknown names` rows are fixed 4-byte fields; `ye` is stored as
+   `ye\0\0`. Any trim set must include NUL **with explicit length**
+   (`" \t\0"` as a C string literal silently stops at the NUL). An
+   embedded NUL in an openPMD record name corrupts ADIOS attribute
+   names downstream.
+2. **Per-variable `minimum`/`maximum` dataset attributes are 2-element
+   float arrays `{extremum value, block index as float}`,** not scalars.
+   Reading element 1 as a double is both wrong (it is a block number)
+   and can smash the stack. Read the array, reduce over value slots.
+3. **`integer scalars` values are int32 members** in the compound
+   `{"name" S80, "value" i4}` (not ASCII text as sometimes assumed);
+   `real scalars` values are float64. Compound stride must come from
+   `H5Tget_size`, not from `name + value` sizes.
+4. **Domain origin must be taken over ALL blocks, not only coarsest
+   leaves.** In this run every level-1 leaf sits at r=0 edge but the
+   refined z-edge belongs to level-1 strips only beyond z=0.0174 cm;
+   a min-over-leaves-of-min-level origin produced a zero-extent grid.
+5. **AMR levels: leaf cell widths wobble in the last float32 bits**
+   (`bounding box` is float32). The cell size of a level is taken from
+   its first leaf and a 1e-3 relative spread check guards the "uniform
+   lattice per level" assumption.
+
+## Reader interop (important)
+
+The local stack (openPMD 0.17.1 on the bbstage ADIOS2 fork) round-trips
+its own BP4/BP5 files **bit-exactly**, verified block by block:
+`GATE PASSED: 13695 blocks, 3962255 cells`. Two hard caveats measured on
+that stack:
+
+* Whole-dataset `loadChunk()` over a record assembled from many sparse
+  per-block chunks returns deterministically scrambled content on this
+  ADIOS2 build. Per-block/selection reads are exact. AMR-aware readers
+  should always read per patch anyway; `flash2validate` does.
+* Files written by the bbstage fork were **not readable** by a vanilla
+  ADIOS2 2.13 (pip wheel `openpmd-api`/`adios2`): vanilla BP4/BP5
+  readers mis-parse or reject the metadata (silently wrong data in the
+  BP5 case!). Convert with the flash2opmd build matching the readers'
+  ADIOS2 — on the clusters this means building inside the container or
+  against the cluster ADIOS2, which is what production users will do.

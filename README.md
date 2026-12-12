@@ -1,6 +1,6 @@
 # flash2opmd
 
-[![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/) [![CI](https://github.com/denisbertini/flash2opmd/actions/workflows/ci.yml/badge.svg)](https://github.com/denisbertini/flash2opmd/actions/workflows/ci.yml) [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE) [![release](https://img.shields.io/github/v/tag/denisbertini/flash2opmd?label=release&sort=semver)](https://github.com/denisbertini/flash2opmd/tags)
+[![docs](https://img.shields.io/badge/docs-flash2opmd--docs-blue)](https://denisbertini.github.io/flash2opmd-docs/) [![CI](https://github.com/denisbertini/flash2opmd/actions/workflows/ci.yml/badge.svg)](https://github.com/denisbertini/flash2opmd/actions/workflows/ci.yml) [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE) [![release](https://img.shields.io/github/v/release/denisbertini/flash2opmd?label=release&sort=semver)](https://github.com/denisbertini/flash2opmd/releases/latest)
 
 **Offline, bit-exact converter from FLASH HDF5 plotfiles and checkpoints to
 openPMD / ADIOS2 BP5.**
